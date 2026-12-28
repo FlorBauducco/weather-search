@@ -1,7 +1,9 @@
 import axios from "axios";
-import { object, string, number, parse } from "valibot";
-import type { InferOutput } from "valibot";
+import z from "zod";
+// import { object, string, number, parse } from "valibot";
+// import type { InferOutput } from "valibot";
 import type { searchType } from "../types";
+import { useState } from "react";
 
 //Type Guards o Assertion
 // function isWeatherResponse(weather: unknown): weather is Weather {
@@ -16,30 +18,39 @@ import type { searchType } from "../types";
 // }
 
 //ZOD
-// const Weather = z.object({
-//   name: z.string(),
-//   main: z.object({
-//     temp: z.number(),
-//     temp_max: z.number(),
-//     temp_min: z.number(),
-//   }),
-// });
-
-// type Weather = z.infer<typeof Weather>;
-
-//Valibot
-const WeatherSchema = object({
-  name: string(),
-  main: object({
-    temp: number(),
-    temp_max: number(),
-    temp_min: number(),
+const Weather = z.object({
+  name: z.string(),
+  main: z.object({
+    temp: z.number(),
+    temp_max: z.number(),
+    temp_min: z.number(),
   }),
 });
 
-type Weather = InferOutput<typeof WeatherSchema>;
+export type Weather = z.infer<typeof Weather>;
+
+//Valibot
+// const WeatherSchema = object({
+//   name: string(),
+//   main: object({
+//     temp: number(),
+//     temp_max: number(),
+//     temp_min: number(),
+//   }),
+// });
+
+// type Weather = InferOutput<typeof WeatherSchema>;
 
 export default function useWather() {
+  const [weather, setWeather] = useState<Weather>({
+    name: "",
+    main: {
+      temp: 0,
+      temp_max: 0,
+      temp_min: 0,
+    },
+  });
+
   const fetchWeather = async (search: searchType) => {
     const appId = import.meta.env.VITE_API_KEY;
     try {
@@ -67,23 +78,25 @@ export default function useWather() {
       // }
 
       //zod
-      // const { data: weatherResult } = await axios(weatherUrl);
-      // const result = Weather.safeParse(weatherResult);
-      // if (result.success) {
-      //   console.log(result.data.main.temp);
-      //   console.log(result.data.name);
-      // }
+      const { data: weatherResult } = await axios(weatherUrl);
+      const result = Weather.safeParse(weatherResult);
+      if (result.success) {
+        setWeather(result.data);
+      }
 
       //Valibot
-      const { data: weatherResult } = await axios(weatherUrl);
-      const result = parse(WeatherSchema, weatherResult);
-      if (result) {
-        console.log(result.name);
-      }
+      //   const { data: weatherResult } = await axios(weatherUrl);
+      //   const result = parse(WeatherSchema, weatherResult);
+      //   if (result) {
+      //     console.log(result.name);
+      //   }
     } catch (error) {
       console.log(error);
     }
   };
 
-  return { fetchWeather };
+  return {
+    weather,
+    fetchWeather,
+  };
 }

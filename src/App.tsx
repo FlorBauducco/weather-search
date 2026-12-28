@@ -1,9 +1,10 @@
 import style from "./App.module.css";
 import { Form } from "./components/Form/Form";
+import { WeatherDetail } from "./components/WeatherDetail/WeatherDetail";
 import useWather from "./hook/useWeather";
 
 function App() {
-  const { fetchWeather } = useWather();
+  const { weather, fetchWeather } = useWather();
 
   return (
     <>
@@ -11,7 +12,7 @@ function App() {
 
       <div className={style.container}>
         <Form fetchWeather={fetchWeather} />
-        <p>2</p>
+        <WeatherDetail weather={weather} />
       </div>
     </>
   );
