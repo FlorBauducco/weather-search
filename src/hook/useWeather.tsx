@@ -3,7 +3,7 @@ import z from "zod";
 // import { object, string, number, parse } from "valibot";
 // import type { InferOutput } from "valibot";
 import type { searchType } from "../types";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 //Type Guards o Assertion
 // function isWeatherResponse(weather: unknown): weather is Weather {
@@ -95,8 +95,11 @@ export default function useWather() {
     }
   };
 
+  const hasWeatherData = useMemo(() => weather.name, [weather]);
+
   return {
     weather,
     fetchWeather,
+    hasWeatherData,
   };
 }

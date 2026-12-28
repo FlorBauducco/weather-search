@@ -4,7 +4,7 @@ import { WeatherDetail } from "./components/WeatherDetail/WeatherDetail";
 import useWather from "./hook/useWeather";
 
 function App() {
-  const { weather, fetchWeather } = useWather();
+  const { weather, fetchWeather, hasWeatherData } = useWather();
 
   return (
     <>
@@ -12,7 +12,8 @@ function App() {
 
       <div className={style.container}>
         <Form fetchWeather={fetchWeather} />
-        <WeatherDetail weather={weather} />
+
+        {hasWeatherData && <WeatherDetail weather={weather} />}
       </div>
     </>
   );
