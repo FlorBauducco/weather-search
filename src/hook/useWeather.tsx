@@ -51,8 +51,11 @@ export default function useWather() {
     },
   });
 
+  const [loading, setLoading] = useState(false);
+
   const fetchWeather = async (search: searchType) => {
     const appId = import.meta.env.VITE_API_KEY;
+    setLoading(true);
     try {
       const geoUrl = `http://api.openweathermap.org/geo/1.0/direct?q=${search.city},${search.country}&appid=${appId}`;
 
@@ -92,6 +95,8 @@ export default function useWather() {
       //   }
     } catch (error) {
       console.log(error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -99,6 +104,7 @@ export default function useWather() {
 
   return {
     weather,
+    loading,
     fetchWeather,
     hasWeatherData,
   };
