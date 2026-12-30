@@ -41,25 +41,35 @@ export type Weather = z.infer<typeof Weather>;
 
 // type Weather = InferOutput<typeof WeatherSchema>;
 
-export default function useWather() {
-  const [weather, setWeather] = useState<Weather>({
-    name: "",
-    main: {
-      temp: 0,
-      temp_max: 0,
-      temp_min: 0,
-    },
-  });
+const initialState = {
+  name: "",
+  main: {
+    temp: 0,
+    temp_max: 0,
+    temp_min: 0,
+  },
+};
 
+export default function useWeather() {
+  const [weather, setWeather] = useState<Weather>(initialState);
   const [loading, setLoading] = useState(false);
+  const [notFound, setNotFound] = useState(false);
 
   const fetchWeather = async (search: searchType) => {
     const appId = import.meta.env.VITE_API_KEY;
     setLoading(true);
+    setWeather(initialState);
+    setNotFound(false);
     try {
       const geoUrl = `http://api.openweathermap.org/geo/1.0/direct?q=${search.city},${search.country}&appid=${appId}`;
 
       const { data } = await axios(geoUrl);
+
+      //Comprobar si existe
+      if (!data[0] || data[0].country !== search.country) {
+        setNotFound(true);
+        return;
+      }
 
       const lat = data[0].lat;
       const lon = data[0].lon;
@@ -105,6 +115,7 @@ export default function useWather() {
   return {
     weather,
     loading,
+    notFound,
     fetchWeather,
     hasWeatherData,
   };

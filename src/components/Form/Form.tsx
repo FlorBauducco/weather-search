@@ -61,7 +61,7 @@ export const Form = ({ fetchWeather }: FormProps) => {
         >
           <option>-- Seleccione un País --</option>
           {countries.map((country) => (
-            <option key={country.code} value={country.name}>
+            <option key={country.code} value={country.code}>
               {country.name}
             </option>
           ))}
